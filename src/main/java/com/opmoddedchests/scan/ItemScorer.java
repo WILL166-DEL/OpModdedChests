@@ -124,6 +124,9 @@ public final class ItemScorer {
 		if (stack.has(DataComponents.GLIDER)) score += 15;
 		if (stack.tags().anyMatch(tag -> BONUS_TAG.matcher(tag.location().getPath()).matches())) score += 8;
 
+		if (config.isAlwaysIncluded(id.toString())) {
+			return new Result(category, Math.max(score, config.highTierScore + 5), null);
+		}
 		boolean highTier = score >= config.highTierScore || stack.getRarity().ordinal() >= Rarity.RARE.ordinal();
 		if (config.onlyIncludeRareOrHighTier ? !highTier : score < config.minimumScore) {
 			return new Result(category, score, "score too low");

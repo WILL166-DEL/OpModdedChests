@@ -30,6 +30,7 @@ Install each one's required libraries too; its download page lists them.
 | `maxStacksPerContainer` | 27 | Total stack limit, original loot included |
 | `modWhitelist` / `modBlacklist` | auto-detect | Mod IDs to use or ignore |
 | `itemBlacklist` | creative, debug, etc. | Exact IDs or regex, e.g. `"create:.*casing"` |
+| `alwaysInclude` | 2 More Swords weapons | Items to add even if they score low, same format as `itemBlacklist` |
 | `onlyIncludeRareOrHighTier` | true | Only rare/epic items, or items scoring `highTierScore` or more |
 | `maxAttackDamage` / `maxArmorPerPiece` | 200 / 40 | Anything stronger is treated as a dev item |
 | `balanceMods`, `modPriority` | true, all equal | How often each mod appears |

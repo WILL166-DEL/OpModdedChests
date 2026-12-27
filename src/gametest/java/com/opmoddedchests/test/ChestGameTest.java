@@ -57,6 +57,10 @@ public final class ChestGameTest {
 			helper.assertTrue(!hasPool || modded(items) >= 6, Component.literal(table + " has too little modded loot: " + items));
 			helper.assertTrue(items.equals(open(helper, table, 12345L)), Component.literal(table + " is not repeatable"));
 		}
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("moreswordsmod")) {
+			helper.assertTrue(OpItemPool.get().entries().stream().anyMatch(e -> e.id().toString().equals("moreswordsmod:bone_scythe")),
+					Component.literal("alwaysInclude did not work"));
+		}
 		helper.assertTrue(modded(open(helper, "chests/jungle_temple_dispenser", 5L)) == 0,
 				Component.literal("dispenser loot should be untouched"));
 		helper.succeed();

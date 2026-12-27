@@ -44,7 +44,10 @@ public final class OpChestsConfig {
 			".*:(.*_)?(debug|debugger|dev|test|admin|operator|barrier|infinite|unobtainable|placeholder|dummy|icon)(_.*)?",
 			".*:bedrock",
 			".*(horse|nautilus|wolf)_armor",
+			"spell_engine:.*",
 			"tacz:(modern_kinetic_gun|ammo|ammo_box|attachment)"));
+	/** Same format as itemBlacklist. For good items whose power is an ability the scorer cannot see. The blacklist still wins. */
+	public List<String> alwaysInclude = new ArrayList<>(List.of("moreswordsmod:(bone_scythe|diamond_katana)"));
 	public boolean onlyIncludeRareOrHighTier = true;
 	/** Score an item needs to count as high tier. Roughly: iron gear 12-19, diamond gear 20-28. */
 	public double highTierScore = 20;
@@ -91,6 +94,7 @@ public final class OpChestsConfig {
 
 	// ---- Derived, not saved ------------------------------------------------------------------
 	private transient List<Pattern> itemPatterns = List.of();
+	private transient List<Pattern> includePatterns = List.of();
 	private transient List<Pattern> tablePatterns = List.of();
 	private transient List<Pattern> tableBlockPatterns = List.of();
 	private final transient Map<Identifier, Boolean> tableCache = new ConcurrentHashMap<>();
@@ -130,6 +134,7 @@ public final class OpChestsConfig {
 		if (modWhitelist == null) modWhitelist = new ArrayList<>();
 		if (modBlacklist == null) modBlacklist = new ArrayList<>();
 		if (itemBlacklist == null) itemBlacklist = new ArrayList<>();
+		if (alwaysInclude == null) alwaysInclude = new ArrayList<>();
 		if (modPriority == null) modPriority = new LinkedHashMap<>();
 		if (enchantLevelCaps == null) enchantLevelCaps = new LinkedHashMap<>();
 		if (gunMods == null) gunMods = new ArrayList<>();
@@ -143,6 +148,7 @@ public final class OpChestsConfig {
 		maxItemsPerModPerChest = Math.max(0, maxItemsPerModPerChest);
 		ammoStacksPerGun = Math.max(0, ammoStacksPerGun);
 		itemPatterns = compile(itemBlacklist);
+		includePatterns = compile(alwaysInclude);
 		tablePatterns = compile(chestTablePatterns);
 		tableBlockPatterns = compile(tableBlacklist);
 		return this;
@@ -168,7 +174,15 @@ public final class OpChestsConfig {
 	}
 
 	public boolean isItemBlacklisted(String id) {
-		for (Pattern pattern : itemPatterns) {
+		return matchesAny(itemPatterns, id);
+	}
+
+	public boolean isAlwaysIncluded(String id) {
+		return matchesAny(includePatterns, id);
+	}
+
+	private static boolean matchesAny(List<Pattern> patterns, String id) {
+		for (Pattern pattern : patterns) {
 			if (pattern.matcher(id).matches()) return true;
 		}
 		return false;
