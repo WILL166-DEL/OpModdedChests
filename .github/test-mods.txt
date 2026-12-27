@@ -15,3 +15,4 @@ c0ed37dddb2a012759335b5e6cda0df4f650b4e6 lP9Yrr1E/versions/49w4X0AF/runes-fabric
 52eb58c69116c22fbc97205d2e4fdafb46cae19b ha1mEyJS/versions/edC6tpuF/PlayerAnimationLibMerged-1.2.10%2Bmc.26.1.jar
 6951abd18094078a6c0c62e1fd7be30507906352 bAWzYNRd/versions/OqpMswa4/mythicmetals-0.26.0%2B26.1.2.jar
 f04f0a97211de24f9a56ab75398d6f17263d2fa9 9s6osm5g/versions/otcy0WYn/cloth-config-26.1.170.jar
+9fdedaea3b8b3ffe2761b9746bc8a41df9ab0f48 8BmcQJ2H/versions/rZnYqWVd/geckolib-fabric-26.1.2-5.5.3.jar
