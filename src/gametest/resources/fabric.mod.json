@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"id": "opmoddedchests-test",
+	"version": "1.0.0",
+	"name": "OpModdedChests tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["com.opmoddedchests.test.ChestGameTest"]
+	},
+	"depends": {
+		"opmoddedchests": "*",
+		"fabric-api": "*"
+	}
+}

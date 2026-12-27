@@ -13,8 +13,28 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: chmod +x gradlew && ./gradlew build --stacktrace
+      - name: Build the jar
+        run: chmod +x gradlew && ./gradlew assemble --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: opmoddedchests
           path: build/libs/
+      - name: Download the mods to test with
+        run: |
+          mkdir -p test-mods && cd test-mods
+          while read -r hash path; do
+            file=$(basename "$path" | sed 's/%2B/+/g')
+            curl -fsSL --retry 3 -o "$file" "https://cdn.modrinth.com/data/$path"
+            echo "$hash  $file" | sha1sum -c -
+          done < ../.github/test-mods.txt
+      - name: Test inside Minecraft
+        run: ./gradlew runGameTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            build/run/**/opmoddedchests-dump.csv
+            build/run/**/logs/latest.log
+            build/run/**/crash-reports/
+            build/run/**/config/opmoddedchests.json

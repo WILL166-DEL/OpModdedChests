@@ -1,0 +1,17 @@
+77e45905adaa4c4cd054c57d2006e8e479a79ee2 CFX9ftUJ/versions/vudH2Rjv/advancednetherite-fabric-2.4.1-26.1.2.jar
+c5d7789124ab4fce98be3356ae169078fbbc4e35 sPjPCHDH/versions/E3lsNv1a/moreswordsmod-0.1.1-26.1.2.jar
+90d1d816a3a2806fa062948e72114d52bc5625f7 ccKDOlHs/versions/HmigD8GL/owo-lib-0.13.1%2B26.1.jar
+f5d09fc8be3013b468c7dddbb97806ab396a1a90 n8QN6Z1a/versions/l1crvwev/bundle-api-fabric-3.0.0%2B26.1.2.jar
+34787731f68022c862035033c3389e88e4cd25d8 P0Mu4wcQ/versions/RAHdA2ed/artifacts-fabric-15.1.3.jar
+ee1422370115bf95e188f257de39729137a1aa6b LrYZi08Q/versions/s6wojQqS/structure_pool_api-fabric-1.3.0%2B26.1.2.jar
+c0ed37dddb2a012759335b5e6cda0df4f650b4e6 lP9Yrr1E/versions/49w4X0AF/runes-fabric-1.3.2%2B26.1.2.jar
+670fa132aea5713c06f92c2c4af0bf1a3517e6c4 jhl28YkY/versions/7bsTNh92/alloy-forgery-fabric-3.1.1%2B26.1.2.jar
+16d13ad1d683756781c3665bacbb0779aa58ec9f og4KPYmA/versions/KSJXZ5GE/pointblank-fabric-26.1.2-2.2.0.jar
+10ab9c6c04f33706e031f0f69f5d4c2fe13373d0 8ooWzSQP/versions/1QnsfrhD/spell_power-fabric-1.6.2%2B26.1.2.jar
+25113da138a9caee0658bc03fe79d097a402dbfe onz2NN2n/versions/H8Tfhy45/armor_model_api-fabric-1.1.2%2B26.1.2.jar
+2070dd270aeac5c8f99150bfe7085acdd0603a12 XaT8sLP6/versions/XkGsalta/trinkets-4.0.1%2B26.1.jar
+07d0e5d40766b4b42d4e8b0adbc5af6199e0ddd7 NkGaQMDA/versions/6GrbSV8E/wizards-fabric-3.1.3.002%2B26.1.2.jar
+13c4c0a07293ea44abbb232281d1978744244293 XvoWJaA2/versions/l9aceuXX/spell_engine-fabric-1.10.9%2B26.1.2.jar
+52eb58c69116c22fbc97205d2e4fdafb46cae19b ha1mEyJS/versions/edC6tpuF/PlayerAnimationLibMerged-1.2.10%2Bmc.26.1.jar
+6951abd18094078a6c0c62e1fd7be30507906352 bAWzYNRd/versions/OqpMswa4/mythicmetals-0.26.0%2B26.1.2.jar
+f04f0a97211de24f9a56ab75398d6f17263d2fa9 9s6osm5g/versions/otcy0WYn/cloth-config-26.1.170.jar

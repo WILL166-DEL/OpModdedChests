@@ -31,3 +31,20 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+
+// In-game tests, run on a real headless Minecraft server. None of this goes into the mod jar.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "opmoddedchests-test"
+		enableGameTests = true
+		enableClientGameTests = false
+	}
+}
+
+// Optional: put other mods in a "test-mods" folder to test together with them.
+if (file("test-mods").isDirectory()) {
+	loom.runs.named("gameTest") {
+		vmArg "-Dfabric.addMods=${file('test-mods').absolutePath}"
+	}
+}
