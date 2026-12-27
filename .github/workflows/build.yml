@@ -29,6 +29,11 @@ jobs:
           done < ../.github/test-mods.txt
       - name: Test inside Minecraft
         run: ./gradlew runGameTest --stacktrace
+      - name: Show what was found
+        run: |
+          grep -v ',INCLUDED' $(find build/run -name opmoddedchests-dump.csv) || true
+          sha256sum build/libs/*.jar
+          echo "JAR64 $(base64 -w0 build/libs/opmoddedchests-1.1.0.jar)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -103,7 +103,8 @@ public final class ItemScorer {
 			score = 8;
 		} else if (containsAny(words, MAGIC_WORDS)) {
 			category = ItemCategory.MAGIC;
-			score = 14;
+			// Single items (a staff or amulet) are proper gear. Stackable ones (runes, scrolls) are usually supplies.
+			score = stack.getMaxStackSize() == 1 ? 20 : 12;
 		} else if (hasCommonTag(stack, "ingots") || hasCommonTag(stack, "gems")) {
 			category = ItemCategory.MATERIAL;
 			score = 8;
