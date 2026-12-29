@@ -1,9 +1,11 @@
-name: Look up API
-on: push
+name: Build mod
+on:
+  push:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  look:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,11 +13,33 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: |
-          chmod +x gradlew
-          cat >> build.gradle <<'G'
-          tasks.register("cp") { def c = sourceSets.main.compileClasspath; doLast { println "CPATH " + c.asPath } }
-          G
-          CP=$(./gradlew -q --no-configuration-cache cp | sed -n 's/^CPATH //p')
-          for c in net.minecraft.world.level.border.WorldBorder net.minecraft.server.level.ServerPlayer net.minecraft.server.level.ServerLevel net.minecraft.server.level.ServerBossEvent net.minecraft.world.BossEvent net.minecraft.server.players.PlayerList net.minecraft.world.level.gamerules.GameRules net.minecraft.world.level.gamerules.GameRule net.minecraft.world.level.storage.LevelResource net.minecraft.world.level.GameType net.minecraft.world.level.portal.TeleportTransition net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents net.minecraft.gametest.framework.GameTestHelper; do echo "=== $c"; javap -protected -cp "$CP" $c 2>&1 | cut -c1-230; done
-          for c in 'net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents$AfterRespawn' 'net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AllowDamage' 'net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AfterDeath' 'net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents$Join' 'net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents$Disconnect'; do javap -cp "$CP" "$c"; done
+      - name: Build the jar
+        run: chmod +x gradlew && ./gradlew assemble --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opmoddedchests
+          path: build/libs/
+      - name: Download the mods to test with
+        run: |
+          mkdir -p test-mods && cd test-mods
+          while read -r hash path; do
+            file=$(basename "$path" | sed 's/%2B/+/g')
+            curl -fsSL --retry 3 -o "$file" "https://cdn.modrinth.com/data/$path"
+            echo "$hash  $file" | sha1sum -c -
+          done < ../.github/test-mods.txt
+      - name: Test inside Minecraft
+        run: ./gradlew runGameTest --stacktrace
+      - name: Show what was found
+        run: |
+          grep -v ',INCLUDED' $(find build/run -name opmoddedchests-dump.csv) || true
+          sha256sum build/libs/*.jar
+          echo "JAR64 $(base64 -w0 build/libs/opmoddedchests-1.2.0.jar)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            build/run/**/opmoddedchests-dump.csv
+            build/run/**/logs/latest.log
+            build/run/**/crash-reports/
+            build/run/**/config/opmoddedchests.json

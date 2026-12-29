@@ -5,7 +5,7 @@
 	"name": "OpModdedChests tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": ["com.opmoddedchests.test.ChestGameTest"]
+		"fabric-gametest": ["com.opmoddedchests.test.ChestGameTest", "com.opmoddedchests.test.DeathmatchGameTest"]
 	},
 	"depends": {
 		"opmoddedchests": "*",

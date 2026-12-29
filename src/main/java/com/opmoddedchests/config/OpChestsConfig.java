@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import com.opmoddedchests.OpModdedChests;
+import com.opmoddedchests.deathmatch.DeathmatchConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -92,6 +93,9 @@ public final class OpChestsConfig {
 			".*dispenser.*",
 			"minecraft:chests/trial_chambers/reward.*"));
 
+	// ---- Deathmatch --------------------------------------------------------------------------
+	public DeathmatchConfig deathmatch = new DeathmatchConfig();
+
 	// ---- Derived, not saved ------------------------------------------------------------------
 	private transient List<Pattern> itemPatterns = List.of();
 	private transient List<Pattern> includePatterns = List.of();
@@ -134,6 +138,8 @@ public final class OpChestsConfig {
 		if (modWhitelist == null) modWhitelist = new ArrayList<>();
 		if (modBlacklist == null) modBlacklist = new ArrayList<>();
 		if (itemBlacklist == null) itemBlacklist = new ArrayList<>();
+		if (deathmatch == null) deathmatch = new DeathmatchConfig();
+		deathmatch.clamp();
 		if (alwaysInclude == null) alwaysInclude = new ArrayList<>();
 		if (modPriority == null) modPriority = new LinkedHashMap<>();
 		if (enchantLevelCaps == null) enchantLevelCaps = new LinkedHashMap<>();

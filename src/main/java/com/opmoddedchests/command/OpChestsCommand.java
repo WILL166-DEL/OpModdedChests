@@ -5,6 +5,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.opmoddedchests.OpModdedChests;
 import com.opmoddedchests.config.OpChestsConfig;
+import com.opmoddedchests.deathmatch.Deathmatch;
 import com.opmoddedchests.scan.OpItemPool;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
-/** /opchests reload | test [loot_table] | dump. Needs operator level 2, or cheats in single player. */
+/** /opchests reload | test [loot_table] | dump | deathmatch start, stop, timer or status. Needs operator level 2, or cheats in single player. */
 public final class OpChestsCommand {
 	private static final Identifier DEFAULT_TABLE = Identifier.withDefaultNamespace("chests/simple_dungeon");
 
@@ -41,7 +42,24 @@ public final class OpChestsCommand {
 						.executes(context -> test(context, DEFAULT_TABLE))
 						.then(Commands.argument("loot_table", IdentifierArgument.id())
 								.executes(context -> test(context, IdentifierArgument.getId(context, "loot_table")))))
-				.then(Commands.literal("dump").executes(OpChestsCommand::dump)));
+				.then(Commands.literal("dump").executes(OpChestsCommand::dump))
+				.then(Commands.literal("deathmatch")
+						.then(Commands.literal("start").executes(context -> deathmatch(context,
+								Deathmatch.get().startSoon(), "The deathmatch starts in 10 seconds!", "A deathmatch is already running.")))
+						.then(Commands.literal("stop").executes(context -> deathmatch(context,
+								Deathmatch.get().stop(), "Deathmatch stopped.", "There is no deathmatch to stop.")))
+						.then(Commands.literal("timer").executes(context -> {
+							Deathmatch.get().restartTimer();
+							return deathmatch(context, true, Deathmatch.get().status(), "");
+						}))
+						.then(Commands.literal("status").executes(context ->
+								deathmatch(context, true, Deathmatch.get().status(), "")))));
+	}
+
+	private static int deathmatch(CommandContext<CommandSourceStack> context, boolean ok, String success, String failure) {
+		if (ok) context.getSource().sendSuccess(() -> Component.literal(success), false);
+		else context.getSource().sendFailure(Component.literal(failure));
+		return ok ? 1 : 0;
 	}
 
 	private static int reload(CommandContext<CommandSourceStack> context) {

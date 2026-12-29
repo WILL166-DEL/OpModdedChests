@@ -2,6 +2,7 @@ package com.opmoddedchests;
 
 import com.opmoddedchests.command.OpChestsCommand;
 import com.opmoddedchests.config.OpChestsConfig;
+import com.opmoddedchests.deathmatch.Deathmatch;
 import com.opmoddedchests.loot.ChestLootHandler;
 import com.opmoddedchests.scan.OpItemPool;
 import net.fabricmc.api.ModInitializer;
@@ -28,6 +29,8 @@ public final class OpModdedChests implements ModInitializer {
 		// MODIFY_DROPS fires as loot is generated and hands us the seeded loot context.
 		// Lootr calls LootTable.fill too, so each player's Lootr copy goes through here as well.
 		LootTableEvents.MODIFY_DROPS.register(ChestLootHandler::modifyDrops);
+
+		Deathmatch.register();
 
 		CommandRegistrationCallback.EVENT.register(
 				(dispatcher, buildContext, selection) -> OpChestsCommand.register(dispatcher));
