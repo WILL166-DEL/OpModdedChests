@@ -8,10 +8,10 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.border.WorldBorder;
@@ -27,7 +27,7 @@ public final class DeathmatchGameTest {
 		return Math.abs(player.getX() - 10000) < 60 && Math.abs(player.getZ() - 10000) < 60 && player.getY() > 255;
 	}
 
-	@GameTest(maxTicks = 1500)
+	@GameTest(maxTicks = 2500)
 	public void wholeMatch(GameTestHelper helper) {
 		DeathmatchConfig config = OpChestsConfig.get().deathmatch;
 		config.graceSeconds = 2;
@@ -42,6 +42,7 @@ public final class DeathmatchGameTest {
 		ServerPlayer second = helper.makeMockServerPlayerInLevel();
 		ServerPlayer leaver = helper.makeMockServerPlayerInLevel();
 		ServerPlayer[] beaten = {second};
+		ServerPlayer[] late = {null};
 		for (ServerPlayer player : new ServerPlayer[] {first, second, leaver}) player.setGameMode(GameType.SURVIVAL);
 		BlockPos home = helper.absolutePos(new BlockPos(1, 2, 1));
 		first.teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
@@ -62,8 +63,11 @@ public final class DeathmatchGameTest {
 		helper.runAtTickTime(400, () -> {
 			check(helper, border.getSize() < 75 && border.getSize() > 20, "border is closing: " + border.getSize());
 			first.teleportTo(0, 100, 0);
+			late[0] = helper.makeMockServerPlayerInLevel();
+			late[0].teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
 		});
 		helper.runAtTickTime(415, () -> {
+			check(helper, late[0].gameMode.getGameModeForPlayer() == GameType.SPECTATOR && inArena(late[0]), "late player watches");
 			check(helper, inArena(first), "a player who escaped was brought back");
 			leaver.connection.disconnect(Component.literal("test"));
 			server.getPlayerList().remove(leaver);
@@ -72,19 +76,40 @@ public final class DeathmatchGameTest {
 		helper.runAtTickTime(565, () -> second.kill(server.overworld()));
 		helper.runAtTickTime(570, () -> {
 			check(helper, Deathmatch.get().phase() == Deathmatch.Phase.CELEBRATION, "last player standing won");
-			beaten[0] = server.getPlayerList().respawn(second, false, Entity.RemovalReason.KILLED);
+			second.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+			beaten[0] = server.getPlayerList().getPlayer(second.getUUID());
+			check(helper, beaten[0] != second, "beaten player respawned");
+		});
+		helper.runAtTickTime(575, () -> {
+			check(helper, beaten[0].getY() > 266, "beaten player is above the arena: " + beaten[0].getY());
 			check(helper, beaten[0].gameMode.getGameModeForPlayer() == GameType.SPECTATOR && inArena(beaten[0]), "beaten player watches");
 		});
 		helper.runAtTickTime(785, () -> {
 			check(helper, Deathmatch.get().phase() == Deathmatch.Phase.WAITING, "match is over");
-			for (ServerPlayer player : new ServerPlayer[] {first, beaten[0]}) {
+			for (ServerPlayer player : new ServerPlayer[] {first, beaten[0], late[0]}) {
 				check(helper, player.blockPosition().closerThan(home, 4), "player is back home: " + player.blockPosition() + " / " + home);
-				check(helper, player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "game mode is back");
+				check(helper, player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR, "game mode is back");
 			}
 			check(helper, border.getSize() == oldSize && border.getCenterX() == oldCenter, "world border is back to " + border.getSize());
 			check(helper, Deathmatch.get().status().startsWith("No deathmatch planned"), "it does not repeat by itself");
-			server.getPlayerList().remove(first);
+			server.getPlayerList().remove(late[0]);
 			server.getPlayerList().remove(beaten[0]);
+			config.minutesUntilStart = 0.5;
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "opchests deathmatch timer");
+		});
+		helper.runAtTickTime(800, () -> {
+			check(helper, Deathmatch.get().status().contains("waiting"), "one player alone waits: " + Deathmatch.get().status());
+			late[0] = helper.makeMockServerPlayerInLevel();
+			late[0].setGameMode(GameType.SURVIVAL);
+		});
+		helper.runAtTickTime(1100, () -> check(helper, Deathmatch.get().status().startsWith("Deathmatch in 0:4"),
+				"second player restarts the countdown: " + Deathmatch.get().status()));
+		helper.runAtTickTime(2020, () -> {
+			check(helper, Deathmatch.get().phase() == Deathmatch.Phase.FIGHT && inArena(first) && inArena(late[0]), "timer starts the match by itself");
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "opchests deathmatch stop");
+			check(helper, border.getSize() == oldSize && !inArena(first) && !inArena(late[0]), "stopping puts everything back");
+			server.getPlayerList().remove(first);
+			server.getPlayerList().remove(late[0]);
 			helper.succeed();
 		});
 	}

@@ -5,7 +5,7 @@ Fabric mod for Minecraft 26.1.2 (Java 25). Fills generated loot chests with stro
 ## Build
 1. Install JDK 25 (https://adoptium.net) and check that `java -version` says 25.
 2. In this folder run `gradlew.bat build` (Windows) or `sh gradlew build` (Mac/Linux). It needs internet access.
-3. Use `build/libs/opmoddedchests-1.1.0.jar`.
+3. Use `build/libs/opmoddedchests-1.2.0.jar`.
 
 ## Install
 Put these in the `mods` folder of a Fabric 26.1.2 instance: this jar, Fabric API 26.1.2, and your item mods
@@ -17,6 +17,22 @@ with their dependencies. On a multiplayer server, only the server needs this jar
 | `/opchests test [loot_table]` | Places an unopened loot chest in front of you |
 | `/opchests dump` | Writes `opmoddedchests-dump.csv` to the game folder: each modded item, its score, and why it was left out |
 | `/opchests reload` | Re-reads the config and rescans items (`/reload` does this too) |
+| `/opchests deathmatch ...` | See Deathmatch below |
+
+## Deathmatch
+After 30 minutes of play, everyone is teleported to an arena in the sky. The world border closes in until one player
+is left, then everybody goes back to where they were. Late and beaten players watch. Items dropped on death stay dropped.
+
+| Command | What it does |
+|---|---|
+| `/opchests deathmatch start` | Starts in 10 seconds, even with one player, for testing |
+| `/opchests deathmatch stop` | Stops the match or the timer and puts everything back |
+| `/opchests deathmatch timer` | Starts the timer again from the beginning |
+| `/opchests deathmatch status` | Shows the time left |
+
+Settings are in the `deathmatch` section of the config: `enabled`, `minutesUntilStart` (30), `minPlayers` (2),
+`repeat` (false), arena position, `startSize` (100), `endSize` (6), `shrinkMinutes` (5), `graceSeconds` (10),
+`overtimeMinutes` (2) and `borderDamage` (1).
 
 ## Item mods that work well with it (all have Fabric 26.1.2 builds)
 Vic's Point Blank, Mythic Metals, Advanced Netherite, Artifacts, Wizards (RPG Series), More Swords.

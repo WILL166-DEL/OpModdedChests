@@ -47,6 +47,8 @@ public final class Deathmatch {
 	private final MinecraftServer server;
 	private final DeathmatchState state;
 	private final Set<UUID> alive = new LinkedHashSet<>();
+	/** Joined or respawned this tick. Handled a tick later, because the game is still placing them now. */
+	private final Set<UUID> arrivals = new LinkedHashSet<>();
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.literal("Deathmatch"),
 			BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
 	private DeathmatchConfig config;
@@ -77,13 +79,13 @@ public final class Deathmatch {
 			if (current != null) current.tick();
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-			if (current != null) current.onJoin(handler.player);
+			if (current != null) current.arrivals.add(handler.player.getUUID());
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (current != null) current.onLeave(handler.player);
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, keptEverything) -> {
-			if (current != null && !keptEverything) current.onJoin(newPlayer);
+			if (current != null && !keptEverything) current.arrivals.add(newPlayer.getUUID());
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (current != null && entity instanceof ServerPlayer player) current.eliminate(player, " is out!");
@@ -147,6 +149,14 @@ public final class Deathmatch {
 	// ---- Every tick --------------------------------------------------------------------------
 
 	private void tick() {
+		if (!arrivals.isEmpty()) {
+			List<UUID> arrived = List.copyOf(arrivals);
+			arrivals.clear();
+			for (UUID id : arrived) {
+				ServerPlayer player = server.getPlayerList().getPlayer(id);
+				if (player != null && player.isAlive()) onArrival(player);
+			}
+		}
 		switch (phase) {
 			case WAITING -> tickCountdown();
 			case FIGHT -> tickFight();
@@ -322,7 +332,8 @@ public final class Deathmatch {
 	// ---- Players -----------------------------------------------------------------------------
 
 	/** Also used after a respawn: during a match late or beaten players watch, otherwise they are put back. */
-	private void onJoin(ServerPlayer player) {
+	private void onArrival(ServerPlayer player) {
+		if (alive.contains(player.getUUID())) return;
 		if (phase == Phase.WAITING) {
 			if (state.returns.containsKey(player.getStringUUID())) {
 				sendBack(player);
