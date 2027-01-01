@@ -276,7 +276,7 @@ final class Colosseum {
 			if (swirl > 0.35) return state(swirl > 0.85 ? Blocks.PEARLESCENT_FROGLIGHT : n < 0.5 ? Blocks.PURPLE_STAINED_GLASS : Blocks.MAGENTA_STAINED_GLASS);
 			return null;
 		}
-		if (y > 12 && y < 18 && n < 0.03) return state(Blocks.CRYING_OBSIDIAN);
+		if (y > 12 && y < 18 && n < 0.015) return state(Blocks.CRYING_OBSIDIAN);
 		return null;
 	}
 

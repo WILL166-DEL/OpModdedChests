@@ -2,7 +2,7 @@
 
 A Fabric mod for Minecraft **26.1.2** that:
 - fills loot chests with powerful items from the other mods you have installed
-- runs a deathmatch: after 30 minutes everyone is teleported to an arena with a border that closes in
+- runs a deathmatch: after 30 minutes everyone is teleported to a floating colosseum with a border that closes in
 
 ## What you need
 
@@ -62,6 +62,8 @@ To try a real chest: `/locate structure #minecraft:village`, click the coordinat
 in one of the houses. Only chests nobody has opened yet get the new loot.
 
 ### 3. Test the deathmatch alone
+To only look around the arena, type `/opchests deathmatch arena`. Use it again to go back.
+
 1. Type `/opchests deathmatch start`
 2. After 10 seconds you should be in the arena, unable to be hurt for another 10 seconds.
 3. Walk to the edge and watch the border close in. Standing outside it should hurt you.
@@ -91,6 +93,7 @@ in one of the houses. Only chests nobody has opened yet get the new loot.
 | `/opchests reload` | Loads config changes and scans the items again |
 | `/opchests deathmatch start` | Starts in 10 seconds, even with one player |
 | `/opchests deathmatch stop` | Stops the match or the timer, and puts everyone back |
+| `/opchests deathmatch arena` | Takes you to look around the arena. Use it again to go back |
 | `/opchests deathmatch timer` | Starts the countdown again from the beginning |
 | `/opchests deathmatch status` | Shows the time left |
 
@@ -115,8 +118,9 @@ In the `deathmatch` section of `config/opmoddedchests.json`:
 | `minutesUntilStart` | 30 | Counts only while someone is online |
 | `minPlayers` | 2 | Players needed for it to start by itself |
 | `repeat` | false | true starts the timer again after each match |
+| `simpleArena` | false | true uses a plain stone platform, for devices that struggle |
 | `arenaX`, `arenaY`, `arenaZ` | 10000, 260, 10000 | Middle of the arena, in the Overworld |
-| `startSize` / `endSize` | 100 / 6 | Border width at the start and the end |
+| `startSize` / `endSize` | 100 / 6 | Border width at the start and the end. Below 80, the arena is always the plain platform |
 | `shrinkMinutes` | 5 | How long the border takes to close |
 | `graceSeconds` | 10 | Safe time at the start |
 | `overtimeMinutes` | 2 | Time after the border closes before it is a draw |
@@ -148,4 +152,4 @@ Chests that have already been opened are not refilled.
 ## Building it from the source code
 1. Install JDK 25 from https://adoptium.net
 2. Run `gradlew.bat build` on Windows, or `sh gradlew build` on Mac or Linux.
-3. The mod is `build/libs/opmoddedchests-1.2.0.jar`.
+3. The mod is `build/libs/opmoddedchests-1.3.0.jar`.
