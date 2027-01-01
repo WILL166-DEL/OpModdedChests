@@ -123,6 +123,26 @@ public final class Deathmatch {
 		return true;
 	}
 
+	/** Takes a player to look around the arena, or back again if they are already visiting. */
+	public String visitArena(ServerPlayer player) {
+		if (phase != Phase.WAITING) return "You can't visit while a deathmatch is running.";
+		if (state.returns.containsKey(player.getStringUUID())) {
+			sendBack(player);
+			state.save(server);
+			return "Welcome back.";
+		}
+		config = OpChestsConfig.get().deathmatch;
+		Arena toVisit = arena != null ? arena : new Arena(server.overworld(), config);
+		long start = System.nanoTime();
+		toVisit.finish();
+		OpModdedChests.LOGGER.info("Arena ready in {} ms", (System.nanoTime() - start) / 1_000_000);
+		remember(player);
+		state.save(server);
+		move(player, server.overworld(), config.arenaX + 0.5, Arena.middleY(config), config.arenaZ + 0.5, 0, 0);
+		if (arena == null) toVisit.release();
+		return "Welcome to the arena! Use the same command to go back.";
+	}
+
 	public void restartTimer() {
 		if (phase != Phase.WAITING) return;
 		finishRound();
@@ -289,7 +309,7 @@ public final class Deathmatch {
 		boolean inside = player.level() == level && player.getY() > config.arenaY - 4
 				&& Math.abs(player.getX() - config.arenaX) < limit && Math.abs(player.getZ() - config.arenaZ) < limit;
 		if (inside) return;
-		move(player, level, config.arenaX + 0.5, config.arenaY + 1, config.arenaZ + 0.5, player.getYRot(), 0);
+		move(player, level, config.arenaX + 0.5, Arena.middleY(config), config.arenaZ + 0.5, player.getYRot(), 0);
 		player.sendSystemMessage(Component.literal("You can't leave the deathmatch!").withStyle(ChatFormatting.RED));
 	}
 
@@ -344,7 +364,7 @@ public final class Deathmatch {
 		remember(player);
 		state.save(server);
 		player.setGameMode(GameType.SPECTATOR);
-		move(player, server.overworld(), config.arenaX + 0.5, config.arenaY + 8, config.arenaZ + 0.5, 0, 45);
+		move(player, server.overworld(), config.arenaX + 0.5, config.arenaY + 12, config.arenaZ + 0.5, 0, 45);
 		player.sendSystemMessage(Component.literal("You are watching the deathmatch. You go back when it ends.")
 				.withStyle(ChatFormatting.GRAY));
 	}

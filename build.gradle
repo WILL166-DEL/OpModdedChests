@@ -38,7 +38,7 @@ fabricApi {
 		createSourceSet = true
 		modId = "opmoddedchests-test"
 		enableGameTests = true
-		enableClientGameTests = false
+		enableClientGameTests = true
 	}
 }
 

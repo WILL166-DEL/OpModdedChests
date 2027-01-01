@@ -10,10 +10,13 @@ public final class DeathmatchConfig {
 	/** true = the timer starts again after each deathmatch. false = one per world, or use the start command. */
 	public boolean repeat = false;
 
-	/** Middle of the arena, a stone platform built in the sky of the Overworld, far from where people play. */
+	/** Middle of the arena floor, in the sky of the Overworld, far from where people play. */
 	public int arenaX = 10000;
 	public int arenaY = 260;
 	public int arenaZ = 10000;
+
+	/** true = a plain stone platform instead of the colosseum, for phones or PCs that struggle. */
+	public boolean simpleArena = false;
 
 	/** Width in blocks when the fight starts, and when the border stops closing in. */
 	public int startSize = 100;
@@ -31,7 +34,7 @@ public final class DeathmatchConfig {
 		minPlayers = Math.max(1, minPlayers);
 		arenaX = Math.clamp(arenaX, -29_000_000, 29_000_000);
 		arenaZ = Math.clamp(arenaZ, -29_000_000, 29_000_000);
-		arenaY = Math.clamp(arenaY, -50, 300);
+		arenaY = Math.clamp(arenaY, -20, 270);
 		startSize = Math.clamp(startSize, 16, 300);
 		endSize = Math.clamp(endSize, 1, startSize);
 		shrinkMinutes = Math.max(0.02, shrinkMinutes);

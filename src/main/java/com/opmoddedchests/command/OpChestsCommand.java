@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
-/** /opchests reload | test [loot_table] | dump | deathmatch start, stop, timer or status. Needs operator level 2, or cheats in single player. */
+/** /opchests reload | test [loot_table] | dump | deathmatch start, stop, arena, timer or status. Needs operator level 2, or cheats in single player. */
 public final class OpChestsCommand {
 	private static final Identifier DEFAULT_TABLE = Identifier.withDefaultNamespace("chests/simple_dungeon");
 
@@ -52,6 +52,8 @@ public final class OpChestsCommand {
 							Deathmatch.get().restartTimer();
 							return deathmatch(context, true, Deathmatch.get().status(), "");
 						}))
+						.then(Commands.literal("arena").executes(context -> deathmatch(context, true,
+								Deathmatch.get().visitArena(context.getSource().getPlayerOrException()), "")))
 						.then(Commands.literal("status").executes(context ->
 								deathmatch(context, true, Deathmatch.get().status(), "")))));
 	}

@@ -8,22 +8,35 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The arena platform. Built one chunk per tick during the countdown so the server does not freeze. */
+/** Builds the arena, one chunk per tick during the countdown so the server does not freeze. */
 final class Arena {
 	private static final int CLEAR_HEIGHT = 8;
 
 	private final ServerLevel level;
 	private final DeathmatchConfig config;
 	private final int radius;
+	private final Colosseum colosseum; // null = the plain platform
 	private final Deque<int[]> unbuilt = new ArrayDeque<>();
 	private boolean loaded;
 
 	Arena(ServerLevel level, DeathmatchConfig config) {
 		this.level = level;
 		this.config = config;
-		this.radius = config.startSize / 2 + 6; // a little wider than the border, so nobody falls off
+		this.colosseum = usesColosseum(config) ? new Colosseum(config.startSize) : null;
+		// The plain platform is a little wider than the border, so nobody falls off.
+		this.radius = colosseum != null ? colosseum.radius() : config.startSize / 2 + 6;
 		setForced(true);
 		forEachChunk((x, z) -> unbuilt.add(new int[] {x, z}));
+	}
+
+	/** The colosseum needs room, so small arenas are always plain. */
+	private static boolean usesColosseum(DeathmatchConfig config) {
+		return !config.simpleArena && config.startSize >= 80;
+	}
+
+	/** Height at which a player stands in the exact middle. */
+	static int middleY(DeathmatchConfig config) {
+		return config.arenaY + (usesColosseum(config) ? 2 : 1);
 	}
 
 	private interface ChunkAction {
@@ -62,6 +75,14 @@ final class Arena {
 				int dx = x - config.arenaX;
 				int dz = z - config.arenaZ;
 				if (Math.abs(dx) > radius || Math.abs(dz) > radius) continue;
+				if (colosseum != null) {
+					for (int y = Colosseum.BOTTOM; y <= Colosseum.TOP; y++) {
+						BlockState state = colosseum.at(dx, y, dz);
+						if (state == null && y < 0) continue;
+						set(pos.set(x, config.arenaY + y, z), state != null ? state : Blocks.AIR.defaultBlockState());
+					}
+					continue;
+				}
 				set(pos.set(x, config.arenaY - 1, z), Blocks.BEDROCK.defaultBlockState()); // explosions cannot make holes
 				boolean light = Math.floorMod(dx, 6) == 3 && Math.floorMod(dz, 6) == 3; // lit, so no monsters spawn
 				set(pos.set(x, config.arenaY, z), (light ? Blocks.SEA_LANTERN : Blocks.SMOOTH_STONE).defaultBlockState());
@@ -74,7 +95,7 @@ final class Arena {
 	}
 
 	private void set(BlockPos pos, BlockState state) {
-		if (level.getBlockState(pos) != state) level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+		if (level.getBlockState(pos) != state) level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
 	}
 
 	/** Short walls to hide behind, alternating direction, with the middle left open. */
@@ -91,7 +112,7 @@ final class Arena {
 	void clearSpot(int x, int z) {
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
-				for (int up = 1; up <= 2; up++) {
+				for (int up = 1; up <= 3; up++) {
 					set(new BlockPos(x + dx, config.arenaY + up, z + dz), Blocks.AIR.defaultBlockState());
 				}
 			}

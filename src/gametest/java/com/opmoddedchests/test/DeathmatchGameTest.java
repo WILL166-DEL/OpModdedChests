@@ -56,7 +56,10 @@ public final class DeathmatchGameTest {
 			check(helper, inArena(first) && inArena(second) && inArena(leaver), "everyone was teleported to the arena");
 			check(helper, first.distanceTo(second) > 20, "players start apart: " + first.distanceTo(second));
 			check(helper, border.getSize() == 100 && Math.abs(border.getCenterX() - 10000.5) < 0.01, "border is around the arena");
-			check(helper, server.overworld().getBlockState(new BlockPos(10000, 260, 10000)).is(Blocks.SMOOTH_STONE), "floor was built");
+			check(helper, server.overworld().getBlockState(new BlockPos(10000, 259, 10000)).is(Blocks.BEACON)
+					&& server.overworld().getBlockState(new BlockPos(10000, 261, 10000)).is(Blocks.RED_STAINED_GLASS), "altar was built");
+			check(helper, server.overworld().getBlockState(new BlockPos(10019, 267, 9981)).is(Blocks.LAVA)
+					&& server.overworld().getBlockState(new BlockPos(9981, 263, 10019)).is(Blocks.DARK_OAK_WOOD), "volcano and tree were built");
 			check(helper, server.overworld().getBlockState(first.blockPosition()).isAir(), "player is not inside a wall");
 			check(helper, !first.hurtServer(server.overworld(), first.damageSources().generic(), 4), "no damage in grace period");
 		});
@@ -69,6 +72,8 @@ public final class DeathmatchGameTest {
 		helper.runAtTickTime(415, () -> {
 			check(helper, late[0].gameMode.getGameModeForPlayer() == GameType.SPECTATOR && inArena(late[0]), "late player watches");
 			check(helper, inArena(first), "a player who escaped was brought back");
+			long lava = BlockPos.betweenClosedStream(10000, 261, 9960, 10040, 275, 10000).filter(p -> server.overworld().getBlockState(p).is(Blocks.LAVA)).count();
+			check(helper, lava > 5 && lava < 30, "lava stays in the volcano: " + lava);
 			leaver.connection.disconnect(Component.literal("test"));
 			server.getPlayerList().remove(leaver);
 		});
@@ -81,7 +86,7 @@ public final class DeathmatchGameTest {
 			check(helper, beaten[0] != second, "beaten player respawned");
 		});
 		helper.runAtTickTime(575, () -> {
-			check(helper, beaten[0].getY() > 266, "beaten player is above the arena: " + beaten[0].getY());
+			check(helper, beaten[0].getY() > 268, "beaten player is above the arena: " + beaten[0].getY());
 			check(helper, beaten[0].gameMode.getGameModeForPlayer() == GameType.SPECTATOR && inArena(beaten[0]), "beaten player watches");
 		});
 		helper.runAtTickTime(785, () -> {
